@@ -4,7 +4,8 @@
 <link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@700&family=Golos+Text:wght@400;600&display=swap" rel="stylesheet">
 <style>
 :root{color-scheme:light;--bg:#e9ebe6;--fg:#12151b;--mut:#555c66;--line:#12151b26;--acc:#0b7a52}
-@media(prefers-color-scheme:dark){:root{color-scheme:dark;--bg:#10141d;--fg:#e8ebf0;--mut:#9aa3b2;--line:#e8ebf026;--acc:#22c787}}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){color-scheme:dark;--bg:#10141d;--fg:#e8ebf0;--mut:#9aa3b2;--line:#e8ebf026;--acc:#22c787}}
+:root[data-theme=dark]{color-scheme:dark;--bg:#10141d;--fg:#e8ebf0;--mut:#9aa3b2;--line:#e8ebf026;--acc:#22c787}
 body{margin:0;background:var(--bg);color:var(--fg);font:17px/1.6 "Golos Text",sans-serif}
 main{max-width:900px;margin:auto;padding:28px 22px 60px}
 header{display:flex;justify-content:space-between;border-bottom:1px solid var(--line);padding-bottom:14px}
@@ -18,8 +19,12 @@ dl{margin:0}dl div{display:grid;grid-template-columns:180px 1fr;gap:16px;border-
 dt{font-weight:600;color:var(--acc)}dd{margin:0}
 footer{border-top:1px solid var(--line);padding-top:18px;color:var(--mut);font-size:15px}
 @media(max-width:560px){dl div{grid-template-columns:1fr;gap:4px}}
+select,button{font:inherit;color:var(--fg);background:var(--bg);border:1px solid var(--line);padding:6px 10px;cursor:pointer}
+.tools{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+dialog{background:var(--bg);color:var(--fg);border:1px solid var(--line);padding:28px;min-width:240px;text-align:center}dialog::backdrop{background:#000c}dialog button{display:block;width:100%;margin-top:10px;padding:12px}
 </style></head><body><main>
-<header><b>MYCON</b><a href="https://t.me/wwwwwwwbY">Telegram</a></header>
+<header><b>MYCON</b><span class="tools"><select id="lang" aria-label="Language"></select><select id="theme" aria-label="Theme"><option value="">Авто</option><option value="light">Светлая</option><option value="dark">Тёмная</option></select><a href="https://t.me/wwwwwwwbY">Telegram</a></span></header>
+<dialog id="first"><b>🌐 Language</b></dialog>
 <h1>Мои настройки.<br>Твой компьютер.</h1>
 <p class="lead">Я настроил свой ПК, чтобы тебе не пришлось.</p>
 <a class="get" href="https://github.com/aporiawby/mycon/releases/latest/download/MYCON-Setup.exe">Скачать для Windows</a>
@@ -31,4 +36,18 @@ footer{border-top:1px solid var(--line);padding-top:18px;color:var(--mut);font-s
 <div><dt>Передумал?</dt><dd>Жми «Вернуть как было».</dd></div>
 </dl>
 <footer>Бесплатно. Подписи нет, Windows может ругаться. Качай только отсюда.</footer>
-</main></body></html>
+</main><script>
+const T={"Мои настройки.": ["Мої налаштування.", "Moje ustawienia.", "My settings."], "Твой компьютер.": ["Твій комп’ютер.", "Twój komputer.", "Your computer."], "Я настроил свой ПК, чтобы тебе не пришлось.": ["Я налаштував свій ПК, щоб тобі не довелося.", "Skonfigurowałem swój PC, żebyś ty nie musiał.", "I set up my PC so you don’t have to."], "Скачать для Windows": ["Завантажити для Windows", "Pobierz dla Windows", "Download for Windows"], "Больше FPS, меньше лишнего. Разрешение твоё.": ["Більше FPS, менше зайвого. Роздільна здатність твоя.", "Więcej FPS, mniej zbędnych rzeczy. Rozdzielczość zostaje twoja.", "More FPS, less clutter. Your resolution stays."], "Максимальная совместимость компонентов и настроек.": ["Максимальна сумісність компонентів і налаштувань.", "Maksymalna zgodność podzespołów i ustawień.", "Maximum compatibility of components and settings."], "У меня ушли проблемы с альт-табом, вылетами и лагами мышки.": ["У мене зникли проблеми з альт-табом, вильотами та лагами мишки.", "U mnie zniknęły problemy z alt-tabem, crashami i lagami myszki.", "It fixed alt-tab issues, crashes and mouse lag for me."], "Передумал?": ["Передумав?", "Rozmyśliłeś się?", "Changed your mind?"], "Жми «Вернуть как было».": ["Тисни «Повернути як було».", "Kliknij „Przywróć poprzednie”.", "Press “Restore previous”."], "Бесплатно. Подписи нет, Windows может ругаться. Качай только отсюда.": ["Безкоштовно. Підпису немає, Windows може сваритися. Качай тільки звідси.", "Za darmo. Brak podpisu, Windows może ostrzegać. Pobieraj tylko stąd.", "Free. Not signed, so Windows may complain. Download only from here."], "Авто": ["Авто", "Auto", "Auto"], "Светлая": ["Світла", "Jasny", "Light"], "Тёмная": ["Темна", "Ciemny", "Dark"]},L={ru:'Русский',uk:'Українська',pl:'Polski',en:'English'},$=id=>document.getElementById(id);
+const get=k=>{try{return localStorage.getItem(k)}catch{return null}},set=(k,v)=>{try{localStorage.setItem(k,v)}catch{}};
+const texts=[],w=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT);
+while(w.nextNode()){const s=w.currentNode.textContent.trim();if(T[s])texts.push([w.currentNode,s])}
+function setLang(l){const i=['uk','pl','en'].indexOf(l);texts.forEach(([n,ru])=>n.textContent=i<0?ru:T[ru][i]);$('lang').value=document.documentElement.lang=l}
+function setTheme(t){t?document.documentElement.dataset.theme=t:delete document.documentElement.dataset.theme;$('theme').value=t;set('theme',t)}
+for(const [c,n] of Object.entries(L)){$('lang').add(new Option(n,c));const b=document.createElement('button');b.textContent=n;b.onclick=()=>{set('lang',c);setLang(c);$('first').close()};$('first').append(b)}
+$('lang').onchange=e=>{set('lang',e.target.value);setLang(e.target.value)};
+$('theme').onchange=e=>setTheme(e.target.value);
+setTheme(get('theme')||'');
+const saved=get('lang'),guess=navigator.language.slice(0,2);
+setLang(saved||(L[guess]?guess:'en'));
+if(!saved)$('first').showModal();
+</script></body></html>
